@@ -1,3 +1,63 @@
+# VEX EVM Miner
+
+This is the EVM miner for the VEX blockchain, forked from [VaultaFoundation/evm-miner](https://github.com/VaultaFoundation/evm-miner).
+
+## Changes from upstream
+
+Two changes in `src/miner.ts`:
+
+### 1. EVM version field name (`evm_version.cached_value`)
+
+The on-chain table field for the EVM version is `cached_value` on VEX, not `cached_version` as in the upstream Vaulta code.
+
+```diff
+-this.evmVersion = parseInt(result.rows[0].evm_version.cached_version);
++this.evmVersion = parseInt(result.rows[0].evm_version.cached_value);
+```
+
+### 2. Transaction broadcast method (`send_transaction`)
+
+The upstream code uses `send_transaction2` with `retry_trx` support, which requires `transaction-retry-max-storage-size-gb` to be configured on the Leap node. VEX nodes do not enable that option, so the miner uses `send_transaction` instead.
+
+```diff
+-result.response = await this.rpc.v1.chain.send_transaction2(signed, {
+-    return_failure_trace: false,
+-    retry_trx: this.config.retryTx,
+-})
++result.response = await this.rpc.v1.chain.send_transaction(signed)
+```
+
+## Running on VEX
+
+Copy `.env.example` to `.env` and set:
+
+```env
+MINER_ACCOUNT=evmvexaminer
+MINER_PERMISSION=active
+PRIVATE_KEY=<your private key>
+RPC_ENDPOINTS=http://127.0.0.1:8888
+EVM_ACCOUNT=vex.evm
+EVM_SCOPE=vex.evm
+PORT=50305
+MINER_FEE_MODE=fixed
+FIXED_MINER_FEE=0
+```
+
+Build and run:
+
+```bash
+yarn
+yarn mine
+```
+
+Or use the included start script:
+
+```bash
+./start-vex-miner.sh
+```
+
+---
+
 # Vaulta EVM Miner
 
 This tool allows you to accept Ethereum transactions and relay them to the Vaulta EVM.
