@@ -143,7 +143,7 @@ export default class EosEvmMiner {
             logger.info("Gas price: " + this.gasPrice);
 
             if (result.rows[0].evm_version != undefined) {
-                this.evmVersion = parseInt(result.rows[0].evm_version.cached_version);
+                this.evmVersion = parseInt(result.rows[0].evm_version.cached_value);
                 logger.info("EVM version: " + this.evmVersion);
             }
             else {
@@ -285,10 +285,7 @@ export default class EosEvmMiner {
                 signatures: result.signatures,
             })
 
-            result.response = await this.rpc.v1.chain.send_transaction2(signed, {
-                return_failure_trace: false,
-                retry_trx: this.config.retryTx,
-            })
+            result.response = await this.rpc.v1.chain.send_transaction(signed)
             return result
         })
             .then(x => {
