@@ -3,8 +3,8 @@ import { keccak256 } from 'ethereumjs-util';
 import { logger } from "./logger";
 import { Session } from '@wharfkit/session'
 import { WalletPluginPrivateKey } from '@wharfkit/wallet-plugin-privatekey'
-import { APIClient, SignedTransaction } from "@wharfkit/antelope"
-import { PowerUpState, Resources } from "@wharfkit/resources"
+import { APIClient, SignedTransaction } from "@pixelgeniusid/antelope"
+import { Resources } from "@pixelgeniusid/resources"
 
 export interface MinerConfig {
     privateKey: string;
@@ -244,13 +244,19 @@ export default class EosEvmMiner {
                 if (this.config.pricingEndpoings) {
                     this.resources = new Resources({
                         api: new APIClient({ url: this.config.pricingEndpoings }),
-                        sampleAccount: "eosio.reserv",
+                        // VEX uses vex.reserv, not the upstream EOS mainnet eosio.reserv
+                        sampleAccount: "vex.reserv",
+                        // VEX's system contract is 'vexcore', not the upstream 'eosio'
+                        systemAccount: "vexcore",
                     })
                 }
                 else {
                     this.resources = new Resources({
                         api: this.rpc,
-                        sampleAccount: "eosio.reserv",
+                        // VEX uses vex.reserv, not the upstream EOS mainnet eosio.reserv
+                        sampleAccount: "vex.reserv",
+                        // VEX's system contract is 'vexcore', not the upstream 'eosio'
+                        systemAccount: "vexcore",
                     })
                 }
                 

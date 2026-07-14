@@ -12,6 +12,9 @@
   },
   "author": "",
   "license": "ISC",
+  "resolutions": {
+    "@wharfkit/antelope": "npm:@pixelgeniusid/antelope@^1.2.0"
+  },
   "devDependencies": {
     "@types/node": "^18.16.2",
     "chai": "^4.3.7",
@@ -21,8 +24,7 @@
     "typescript": "^5.0.4"
   },
   "dependencies": {
-    "@wharfkit/antelope": "^1.0.7",
-    "@wharfkit/resources": "^1.2.2",
+    "@pixelgeniusid/antelope": "^1.2.0",
     "@wharfkit/session": "^1.2.8",
     "@wharfkit/wallet-plugin-privatekey": "^1.1.0",
     "colors": "^1.4.0",
@@ -30,6 +32,7 @@
     "ethereumjs-util": "^7.1.5",
     "isomorphic-fetch": "^3.0.0",
     "jayson": "^4.0.0",
-    "winston": "^3.8.2"
+    "winston": "^3.8.2",
+    "@pixelgeniusid/resources": "^1.2.3"
   }
 }
