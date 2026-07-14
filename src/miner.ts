@@ -139,8 +139,6 @@ export default class EosEvmMiner {
                 reverse: false,
                 show_payer: false
             });
-            this.gasPrice = parseInt(result.rows[0].gas_price);
-            logger.info("Gas price: " + this.gasPrice);
 
             if (result.rows[0].evm_version != undefined) {
                 this.evmVersion = parseInt(result.rows[0].evm_version.cached_value);
@@ -151,15 +149,54 @@ export default class EosEvmMiner {
                 logger.info("EVM version defaulted to: " + this.evmVersion);
             }
 
+            if (this.evmVersion >= 3 && result.rows[0].gas_prices) {
+                // Since v3, the contract no longer maintains a single flat gas_price (it stays
+                // 0 forever after the v3 upgrade). Base gas price is instead the max of
+                // overhead_price (CPU/execution) and storage_price (RAM), per the dual gas
+                // pricing model - see gas_v3_doc in VaultaFoundation/evm-public-docs.
+                const overheadPrice = parseInt(result.rows[0].gas_prices.overhead_price ?? 0);
+                const storagePrice = parseInt(result.rows[0].gas_prices.storage_price ?? 0);
+                this.gasPrice = Math.max(overheadPrice, storagePrice);
+            }
+            else {
+                this.gasPrice = parseInt(result.rows[0].gas_price);
+            }
+            logger.info("Gas price: " + this.gasPrice);
+
             // The queue can only hold changes in the next 3 minutes. So it can have at most 180 rows if working properly.
             // We set the 180 limit there as well just in case.
-            if (this.evmVersion >= 1) {
+            if (this.evmVersion >= 3) {
+                // v3 queues {overhead_price, storage_price} pairs in a separate table
+                // ("pricesqueue", type prices_queue) from the legacy v1 flat-price queue
+                // ("pricequeue", type price_queue) - they are NOT the same table.
+                const priceQueueResult = await this.rpc.v1.chain.get_table_rows({
+                    json: true,
+                    code: this.config.evmAccount,
+                    scope: this.config.evmScope,
+                    table: 'pricesqueue',
+                    limit: 180,
+                    reverse: false,
+                    show_payer: false
+                });
+
+                if (priceQueueResult.rows.length > 0) {
+                    const price_queue = priceQueueResult.rows.map(x =>
+                        Math.max(parseInt(x.prices.overhead_price ?? 0), parseInt(x.prices.storage_price ?? 0))
+                    );
+                    this.maxQueuedPrice = Math.max(...price_queue);
+                }
+                else {
+                    this.maxQueuedPrice = 0;
+                }
+                logger.info("Max queued price: " + this.maxQueuedPrice);
+            }
+            else if (this.evmVersion >= 1) {
                 const priceQueueResult = await this.rpc.v1.chain.get_table_rows({
                     json: true,
                     code: this.config.evmAccount,
                     scope: this.config.evmScope,
                     table: 'pricequeue',
-                    limit: 180, 
+                    limit: 180,
                     reverse: false,
                     show_payer: false
                 });
