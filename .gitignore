@@ -25,3 +25,5 @@ coverage/
 .env.test.local
 logs/
 dist/
+miner.log
+config-dir/
